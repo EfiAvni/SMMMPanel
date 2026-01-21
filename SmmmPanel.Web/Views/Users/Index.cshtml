@@ -1,0 +1,44 @@
+@model IEnumerable<SmmmPanel.Web.Models.Auth.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">Kullanıcı Yönetimi</h1>
+        <p class="text-muted small mb-0">Sistemdeki kullanıcıları yönetin.</p>
+    </div>
+    <a href="#" class="btn btn-primary btn-sm shadow-sm">
+        <i class="fa-solid fa-user-plus me-1"></i> Yeni Kullanıcı
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var user in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                            @(user.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">@user.FullName</h5>
+                            <span class="badge bg-light text-primary border">@user.Title</span>
+                        </div>
+                    </div>
+                    <div class="text-muted small mb-3">
+                        <div class="mb-1"><i class="fa-solid fa-envelope me-2"></i> @user.Email</div>
+                        <div><i class="fa-solid fa-calendar me-2"></i> @user.CreatedAt.ToShortDateString()</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary flex-grow-1">Düzenle</button>
+                        <button class="btn btn-sm btn-outline-danger flex-grow-1">Sil</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

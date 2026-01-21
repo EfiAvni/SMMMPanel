@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SMMM Paneli</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-calculator me-2"></i> SMMM Panel
+            </div>
+            <div class="sidebar-menu">
+                <nav class="nav flex-column">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                        <i class="fa-solid fa-house"></i> <span>Genel Bakış</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Companies" ? "active" : "")" asp-controller="Companies" asp-action="Index">
+                        <i class="fa-solid fa-users"></i> <span>Mükellefler</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Declarations" ? "active" : "")" asp-controller="Declarations" asp-action="Index">
+                        <i class="fa-solid fa-file-invoice"></i> <span>Beyannameler</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Accounting" ? "active" : "")" asp-controller="Accounting" asp-action="Index">
+                        <i class="fa-solid fa-money-bill-transfer"></i> <span>Cari Hesaplar</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tasks" ? "active" : "")" asp-controller="Tasks" asp-action="Index">
+                        <i class="fa-solid fa-list-check"></i> <span>İş Takibi</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Wiki" ? "active" : "")" asp-controller="Wiki" asp-action="Index">
+                        <i class="fa-solid fa-book-open"></i> <span>Bilgi Bankası</span>
+                    </a>
+                    @if (User.IsInRole("SMMM"))
+                    {
+                        <div class="mt-4 px-3 text-muted text-uppercase small fw-bold">Ayarlar</div>
+                        <a class="nav-link" href="#">
+                            <i class="fa-solid fa-gear"></i> <span>Sistem Ayarları</span>
+                        </a>
+                        <a class="nav-link" asp-controller="Audit" asp-action="Index">
+                            <i class="fa-solid fa-clock-rotate-left"></i> <span>İşlem Geçmişi</span>
+                        </a>
+                        <a class="nav-link" asp-controller="Backup" asp-action="Download">
+                            <i class="fa-solid fa-database"></i> <span>Veritabanı Yedeği</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar justify-content-between">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                
+                <!-- Breadcrumbs -->
+                <nav aria-label="breadcrumb" class="d-none d-md-block ms-3">
+                    <ol class="breadcrumb mb-0 small">
+                        <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted"><i class="fa-solid fa-house"></i></a></li>
+                        @{
+                            var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+                            var action = ViewContext.RouteData.Values["action"]?.ToString();
+                        }
+                        @if (controller != "Home")
+                        {
+                            <li class="breadcrumb-item text-muted">@controller</li>
+                            @if (action != "Index")
+                            {
+                                <li class="breadcrumb-item active" aria-current="page">@action</li>
+                            }
+                        }
+                    </ol>
+                </nav>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none text-dark dropdown-toggle" data-bs-toggle="dropdown">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                            </div>
+                            <span class="d-none d-sm-inline fw-medium">@(User.Identity?.Name ?? "Misafir")</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                            <li><a class="dropdown-item" href="#">Profilim</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="content-wrapper">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        <!-- Toasts will be appended here dynamically -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+
+    <script>
+        // SignalR Connection
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .build();
+
+        connection.on("ReceiveNotification", function (user, message) {
+            showToast(message);
+        });
+
+        connection.start().catch(function (err) {
+            return console.error(err.toString());
+        });
+
+        function showToast(message) {
+            const toastHtml = `
+                <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                  <div class="toast-header bg-primary text-white">
+                    <i class="fa-solid fa-bell me-2"></i>
+                    <strong class="me-auto">Bildirim</strong>
+                    <small>Şimdi</small>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                  </div>
+                  <div class="toast-body">
+                    ${message}
+                  </div>
+                </div>
+            `;
+            
+            const toastContainer = document.querySelector('.toast-container');
+            const range = document.createRange();
+            const fragment = range.createContextualFragment(toastHtml);
+            const toastElement = fragment.querySelector('.toast');
+            
+            toastContainer.appendChild(toastElement);
+            
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            // Auto remove after hide
+            toastElement.addEventListener('hidden.bs.toast', function () {
+                toastElement.remove();
+            });
+        }
+
+        // Simple Sidebar Toggle Logic
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.querySelector('.sidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const isMobile = window.innerWidth < 992;
+            
+            if (isMobile && sidebar.classList.contains('show') && !sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                sidebar.classList.remove('show');
+            }
+        });
+
+        // SweetAlert2 Toast Logic
+        function showSweetToast(icon, title) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                icon: icon,
+                title: title,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <text>
+                document.addEventListener('DOMContentLoaded', function() {
+                    showSweetToast('success', '@TempData["Success"]');
+                });
+            </text>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <text>
+                document.addEventListener('DOMContentLoaded', function() {
+                    showSweetToast('error', '@TempData["Error"]');
+                });
+            </text>
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

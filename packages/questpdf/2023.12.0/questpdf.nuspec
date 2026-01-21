@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>QuestPDF</id>
+    <version>2023.12.0</version>
+    <authors>MarcinZiabek</authors>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="file">PackageLicense.md</license>
+    <licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>
+    <icon>Logo.png</icon>
+    <readme>PackageReadme.md</readme>
+    <projectUrl>https://www.questpdf.com/</projectUrl>
+    <iconUrl>https://www.questpdf.com/images/package-logo.png</iconUrl>
+    <description>QuestPDF is an open-source, modern and battle-tested library that can help you with generating PDF documents by offering friendly, discoverable and predictable C# fluent API. Easily generate PDF reports, invoices, exports, etc.</description>
+    <releaseNotes>Version 2023.12.0
+- Feature: added a Shrink element that enables relaxation of layout constraints from the parent element, applicable to both vertical and horizontal axes independently
+- Feature: developed the ShowIf API, allowing conditional visibility of elements based on rendering context (initially supports PageNumber only)
+- Feature: added functionality to specify unit types for the Spacing property in the Row element, improving Fluent API consistency
+- Optimization: reduced memory usage and decreased Garbage Collector pressure in the FluentAPI, enhancing performance
+- Improvement: integrated CancellationToken support in the ShowInPreviewer method
+- Improvement: simplified DynamicComponent usage by introducing a state-less component model
+- Testing: introduced a new internal layout-testing engine (prototype)</releaseNotes>
+    <copyright>Marcin Ziąbek, QuestPDF contributors</copyright>
+    <tags>pdf report file export generate generation tool create creation render portable document format quest html library converter open source free standard core</tags>
+    <repository type="git" url="https://github.com/QuestPDF/library.git" />
+    <dependencies>
+      <group targetFramework=".NETCoreApp3.0">
+        <dependency id="SkiaSharp" version="2.88.6" exclude="Build,Analyzers" />
+        <dependency id="SkiaSharp.HarfBuzz" version="2.88.6" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net6.0">
+        <dependency id="SkiaSharp" version="2.88.6" exclude="Build,Analyzers" />
+        <dependency id="SkiaSharp.HarfBuzz" version="2.88.6" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="SkiaSharp" version="2.88.6" exclude="Build,Analyzers" />
+        <dependency id="SkiaSharp.HarfBuzz" version="2.88.6" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

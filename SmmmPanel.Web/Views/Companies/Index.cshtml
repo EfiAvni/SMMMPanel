@@ -1,0 +1,105 @@
+@model IEnumerable<SmmmPanel.Web.Models.Company>
+
+@{
+    ViewData["Title"] = "Mükellef Listesi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">Mükellef Yönetimi</h1>
+        <p class="text-muted small mb-0">Aktif mükellefleri görüntüleyin ve yönetin.</p>
+    </div>
+    <a href="#" class="btn btn-primary shadow-sm">
+        <i class="fa-solid fa-plus me-1"></i> Yeni Firma
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="companiesTable" class="table table-hover align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="border-0 rounded-start ps-3">Firma Bilgisi</th>
+                        <th class="border-0">Vergi Bilgileri</th>
+                        <th class="border-0">İletişim</th>
+                        <th class="border-0">Risk</th>
+                        <th class="border-0 rounded-end text-end pe-3">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 40px; height: 40px;">
+                                        @(item.Name.Substring(0, 1))
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.Name</div>
+                                        <div class="text-muted small">@item.Address</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div><span class="text-muted small">VN:</span> <span class="fw-medium">@item.TaxNumber</span></div>
+                                <div class="small text-muted">@item.TaxOffice</div>
+                            </td>
+                            <td>
+                                @if(!string.IsNullOrEmpty(item.Email)) {
+                                    <div class="text-muted small"><i class="fa-solid fa-envelope me-1"></i> @item.Email</div>
+                                }
+                                @if(!string.IsNullOrEmpty(item.Phone)) {
+                                    <div class="text-muted small"><i class="fa-solid fa-phone me-1"></i> @item.Phone</div>
+                                }
+                            </td>
+                            <td>
+                                @switch (item.RiskLevel)
+                                {
+                                    case RiskLevel.Low:
+                                        <span class="badge bg-soft-success text-success">Düşük</span>
+                                        break;
+                                    case RiskLevel.Medium:
+                                        <span class="badge bg-soft-warning text-warning">Orta</span>
+                                        break;
+                                    case RiskLevel.High:
+                                        <span class="badge bg-soft-danger text-danger">Yüksek</span>
+                                        break;
+                                    case RiskLevel.Critical:
+                                        <span class="badge bg-dark text-white">Kritik</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end pe-3">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light text-primary fw-medium">
+                                    Yönet <i class="fa-solid fa-chevron-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.css"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        $(document).ready(function () {
+            $('#companiesTable').DataTable({
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.4/i18n/tr.json"
+                },
+                pageLength: 10,
+                lengthChange: false,
+                dom: '<"d-flex justify-content-between align-items-center mb-3"f>rtip',
+            });
+        });
+    </script>
+}

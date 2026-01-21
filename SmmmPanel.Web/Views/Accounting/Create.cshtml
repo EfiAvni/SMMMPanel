@@ -1,0 +1,57 @@
+@model SmmmPanel.Web.Models.FinancialTransaction
+
+@{
+    ViewData["Title"] = "Yeni Finansal İşlem";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Yeni Gelir/Gider Kaydı</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CompanyId" class="control-label">Firma</label>
+                        <select asp-for="CompanyId" class="form-select" asp-items="ViewBag.CompanyId"></select>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label asp-for="Date" class="control-label"></label>
+                            <input asp-for="Date" type="date" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Amount" class="control-label"></label>
+                            <input asp-for="Amount" class="form-control" placeholder="0.00" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label asp-for="Type" class="control-label"></label>
+                            <select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<SmmmPanel.Web.Models.TransactionType>()"></select>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Category" class="control-label"></label>
+                            <select asp-for="Category" class="form-select" asp-items="Html.GetEnumSelectList<SmmmPanel.Web.Models.TransactionCategory>()"></select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="control-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,64 @@
+@model IEnumerable<SmmmPanel.Web.Models.TaskItem>
+@using SmmmPanel.Web.Models
+
+@{
+    ViewData["Title"] = "Zaman Çizelgesi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">Zaman Çizelgesi</h1>
+         <p class="text-muted small mb-0">Yaklaşan görevlerinizi kronolojik sırada görün.</p>
+    </div>
+    <div class="d-flex gap-2">
+         <a asp-action="Index" class="btn btn-light shadow-sm text-primary">
+            <i class="fa-solid fa-check-to-slot me-1"></i> Kanban Panosu
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <ul class="timeline list-unstyled position-relative">
+            @foreach (var task in Model)
+            {
+                <li class="timeline-item position-relative ps-5 pb-5">
+                    <div class="timeline-marker position-absolute top-0 start-0 border border-3 border-white rounded-circle mt-1 
+                         @(task.RiskLevel == TaskRiskLevel.High ? "bg-danger" : (task.RiskLevel == TaskRiskLevel.Medium ? "bg-warning" : "bg-primary"))"
+                         style="width: 16px; height: 16px; left: 0; z-index: 1;"></div>
+                    
+                    <div class="card border-0 shadow-sm hover-shadow transition-all">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fa-regular fa-clock me-1"></i> @task.DueDate.ToString("D")
+                                </span>
+                                <span class="badge @(task.Status == SmmmPanel.Web.Models.TaskStatus.Approved ? "bg-success" : "bg-secondary")">
+                                    @task.Status.ToString()
+                                </span>
+                            </div>
+                            <h5 class="fw-bold text-dark">@task.Title</h5>
+                            <p class="text-muted mb-2">@task.Description</p>
+                            @if(task.Company != null) {
+                                <div class="small text-primary fw-bold"><i class="fa-solid fa-building me-1"></i> @task.Company.Name</div>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+<style>
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 7px;
+        width: 2px;
+        background-color: #e5e7eb;
+    }
+    .hover-shadow:hover { box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important; transform: translateY(-2px); transition: all 0.3s ease; }
+</style>

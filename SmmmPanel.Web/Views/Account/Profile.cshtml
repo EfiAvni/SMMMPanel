@@ -1,0 +1,47 @@
+@model SmmmPanel.Web.Models.Auth.ApplicationUser
+
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body text-center py-5">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadowed" style="width: 120px; height: 120px; font-size: 3rem;">
+                    @(Model.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                </div>
+                <h1 class="h3 fw-bold text-dark">@Model.FullName</h1>
+                <p class="text-muted mb-4">@Model.Title</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button class="btn btn-primary"><i class="fa-solid fa-pen me-2"></i> Profili Düzenle</button>
+                    <button class="btn btn-outline-secondary"><i class="fa-solid fa-key me-2"></i> Şifre Değiştir</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="mb-0 fw-bold">Hesap Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-3 text-muted">E-posta</div>
+                    <div class="col-sm-9 fw-medium">@Model.Email</div>
+                </div>
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-3 text-muted">Ünvan</div>
+                    <div class="col-sm-9 fw-medium">@Model.Title</div>
+                </div>
+                <div class="row mb-3 border-bottom pb-3">
+                    <div class="col-sm-3 text-muted">Kayıt Tarihi</div>
+                    <div class="col-sm-9 fw-medium">@Model.CreatedAt.ToString("D")</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 text-muted">Durum</div>
+                    <div class="col-sm-9"><span class="badge bg-success">Aktif</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,393 @@
+﻿@{
+    ViewData["Title"] = "Genel Bakış";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">Hoşgeldiniz, Admin</h1>
+        <p id="live-clock" class="text-muted small mb-0 fw-bold font-monospace"></p>
+    </div>
+    <div>
+        <a href="#" class="btn btn-primary shadow-sm">
+            <i class="fa-solid fa-plus fa-sm text-white-50 me-1"></i> Yeni Mükellef
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+    <!-- Card 1: Mükellefler -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase fw-bold text-muted small mb-1">Aktif Mükellefler</div>
+                        <div class="h3 mb-0 fw-bold text-dark counter" data-target="@ViewBag.TotalCompanies">0</div>
+                    </div>
+                    <div class="stats-icon bg-primary-soft">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <div class="mt-3 small">
+                    <span class="text-success fw-bold"><i class="fa-solid fa-arrow-up"></i> %4.2</span>
+                    <span class="text-muted">geçen aydan beri</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Bekleyen Beyannameler (High Risk/Pending) -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase fw-bold text-muted small mb-1">Riskli / Bekleyen</div>
+                        <div class="h3 mb-0 fw-bold text-dark counter" data-target="@ViewBag.PendingDeclarations">0</div>
+                    </div>
+                    <div class="stats-icon bg-warning-soft">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+                <div class="mt-3 small">
+                    <span class="text-danger fw-bold">Kritik İşler</span>
+                    <span class="text-muted">acil eylem bekliyor</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Bu Ay Durum (Chart) -->
+    <div class="col-xl-6 col-md-12">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-5">
+                         <div class="text-uppercase fw-bold text-muted small mb-1">Bu Ayki Performans</div>
+                         <div class="h3 mb-0 fw-bold text-dark">Top: @(ViewBag.CompletedTasks + ViewBag.PendingTasks) İş</div>
+                         <p class="text-muted small mt-2">Tamamlanan ve bekleyen işlerin dağılımı.</p>
+                         <div class="mt-4">
+                             <div class="d-flex align-items-center mb-2">
+                                 <span class="badge bg-success me-2 dot-badge"> </span>
+                                 <span class="small text-muted">Biten: <b class="counter" data-target="@ViewBag.CompletedTasks">0</b></span>
+                             </div>
+                             <div class="d-flex align-items-center">
+                                 <span class="badge bg-warning me-2 dot-badge"> </span>
+                                 <span class="small text-muted">Bekleyen: <b class="counter" data-target="@ViewBag.PendingTasks">0</b></span>
+                             </div>
+                         </div>
+                    </div>
+                    <div class="col-md-7 text-center">
+                         <div style="max-height: 180px; position: relative;">
+                            <canvas id="monthlyStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dot-badge { width: 10px; height: 10px; padding: 0; border-radius: 50%; }
+</style>
+
+<!-- Recent Activity & Quick Actions -->
+    <div class="row g-4 mb-4">
+        <!-- Critical Delay Alert -->
+        @if (ViewBag.CriticalTasks != null && ((List<SmmmPanel.Web.Models.TaskItem>)ViewBag.CriticalTasks).Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center" role="alert" style="background: linear-gradient(45deg, #ef4444, #b91c1c); color: white;">
+                    <div class="fs-1 me-4 animate-pulse">
+                         <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                     <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1">Kritik Gecikme Uyarısı!</h5>
+                        <p class="mb-0 small opacity-75">Son teslim tarihine 2 günden az kalan ve tamamlanmamış işler var.</p>
+                        <div class="mt-2">
+                             @foreach (var task in ((List<SmmmPanel.Web.Models.TaskItem>)ViewBag.CriticalTasks).Take(3))
+                            {
+                                <span class="badge bg-white text-danger me-1">@task.Title (@task.Company?.Name)</span>
+                            }
+                             @if (((List<SmmmPanel.Web.Models.TaskItem>)ViewBag.CriticalTasks).Count > 3)
+                            {
+                                <span class="badge bg-white text-danger bg-opacity-25">+@(((List<SmmmPanel.Web.Models.TaskItem>)ViewBag.CriticalTasks).Count - 3) tane daha</span>
+                            }
+                        </div>
+                    </div>
+                     <a asp-controller="Tasks" asp-action="Index" class="btn btn-sm btn-light text-danger fw-bold shadow-sm">İncele</a>
+                </div>
+            </div>
+            <style>
+                .animate-pulse { animation: pulse-alert 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+                @@keyframes pulse-alert { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.1); } }
+            </style>
+        }
+
+        <!-- Table -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-dark fw-bold">Son Hareketler</h5>
+                    <a href="#" class="btn btn-sm btn-light text-primary fw-medium">Tümünü Gör</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle mb-0">
+                        <thead class="text-muted fs-7 bg-light rounded-3">
+                            <tr>
+                                <th class="ps-3 rounded-start">Mükellef</th>
+                                <th>İşlem</th>
+                                <th>Tarih</th>
+                                <th>Durum</th>
+                                <th class="text-end pe-3 rounded-end">Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-bottom border-light">
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                            AK
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">Ahmet Kaya Ltd.</div>
+                                            <div class="text-muted small">Vergi No: 1234567890</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>KDV Beyannamesi</td>
+                                <td class="text-muted">20 Oca 2026</td>
+                                <td><span class="badge bg-soft-success text-success bg-opacity-10 py-2 px-3">Onaylandı</span></td>
+                                <td class="text-end pe-3">
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-icon btn-light"><i class="fa-solid fa-chevron-right text-muted"></i></button>
+                                        @if (!User.IsInRole("Intern"))
+                                        {
+                                            <button class="btn btn-sm btn-icon btn-light text-danger" title="Sil"><i class="fa-solid fa-trash"></i></button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-bottom border-light">
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                            BS
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">Bursa Tekstil A.Ş.</div>
+                                            <div class="text-muted small">Vergi No: 9876543210</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>SGK Bildizgesi</td>
+                                <td class="text-muted">19 Oca 2026</td>
+                                <td><span class="badge bg-soft-warning text-warning bg-opacity-10 py-2 px-3">Bekliyor</span></td>
+                                <td class="text-end pe-3">
+                                    <button class="btn btn-sm btn-icon btn-light"><i class="fa-solid fa-chevron-right text-muted"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                            CD
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">Ceylan Dağıtım</div>
+                                            <div class="text-muted small">Vergi No: 5554443332</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Muhtasar Beyan</td>
+                                <td class="text-muted">18 Oca 2026</td>
+                                <td><span class="badge bg-soft-danger text-danger bg-opacity-10 py-2 px-3">Reddedildi</span></td>
+                                <td class="text-end pe-3">
+                                    <button class="btn btn-sm btn-icon btn-light"><i class="fa-solid fa-chevron-right text-muted"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel / Quick Links -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-transparent pt-4 pb-0 border-0">
+                 <h5 class="mb-0 text-dark fw-bold">Yaklaşan Ödemeler</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3 pb-3 border-bottom border-light">
+                    <div class="me-3 text-center" style="width: 50px;">
+                        <span class="d-block text-uppercase small fw-bold text-danger">Oca</span>
+                        <span class="d-block h4 mb-0 fw-bold">26</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark">KDV Ödemesi</div>
+                        <div class="text-muted small">Son gün yaklaşıyor</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-center" style="width: 50px;">
+                        <span class="d-block text-uppercase small fw-bold text-muted">Oca</span>
+                        <span class="d-block h4 mb-0 fw-bold">31</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark">SGK Primleri</div>
+                        <div class="text-muted small">Otomatik ödeme talimatı var</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upgrade / Promo or Action -->
+        <div class="card bg-primary text-white overflow-hidden mb-4" style="background: linear-gradient(135deg, #1e293b 0%, #3b82f6 100%);">
+            <div class="card-body position-relative">
+                <i class="fa-solid fa-rocket fa-4x position-absolute end-0 bottom-0 mb-n2 me-n2 opacity-25"></i>
+                <h5 class="fw-bold">Hızlı Raporlar</h5>
+                <p class="small opacity-75 mb-3">Tüm verileri tek tıkla dışa aktarın.</p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Reports" asp-action="DownloadExcel" class="btn btn-sm btn-light text-success fw-bold border-0"><i class="fa-solid fa-file-excel me-1"></i> Excel İndir</a>
+                    <a asp-controller="Reports" asp-action="DownloadPdf" class="btn btn-sm btn-light text-danger fw-bold border-0"><i class="fa-solid fa-file-pdf me-1"></i> PDF İndir</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problematic Companies Widget -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0 fw-bold">
+                <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i> Sorunlu Firmalar
+            </div>
+            <ul class="list-group list-group-flush small">
+                @if (ViewBag.ProblematicCompanies != null)
+                {
+                    foreach (var company in (List<SmmmPanel.Web.Models.Company>)ViewBag.ProblematicCompanies)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@company.Name</span>
+                            <span class="badge bg-danger">@company.RiskLevel</span>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+        
+        <!-- Employee of Month Widget -->
+        @if (ViewBag.TopEmployee != null)
+        {
+             <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="position-relative d-inline-block">
+                         <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 border border-4 border-white shadow-sm" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white">
+                            #1
+                        </span>
+                    </div>
+                    
+                    <h6 class="fw-bold text-dark mb-0">Ayın Personeli</h6>
+                    <p class="text-primary fw-bold mb-1">@(((SmmmPanel.Web.Models.Auth.ApplicationUser)ViewBag.TopEmployee).FullName)</p>
+                    <p class="text-muted small mb-0">@ViewBag.TopEmployeeCount Görev Tamamlandı</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .dot-badge { width: 10px; height: 10px; padding: 0; border-radius: 50%; }
+    /* Inline specific tweaks for badges */
+    .bg-soft-success { background-color: #d1fae5 !important; }
+    .bg-soft-warning { background-color: #fef3c7 !important; }
+    .bg-soft-danger { background-color: #fee2e2 !important; }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Live Clock
+            function updateClock() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const dateString = now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                
+                const clockEl = document.getElementById('live-clock');
+                if(clockEl) {
+                    clockEl.innerHTML = `<i class="fa-regular fa-clock me-1"></i> ${timeString} <span class="mx-2">|</span> ${dateString}`;
+                }
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            // Counter Up Animation
+            const counters = document.querySelectorAll('.counter');
+            const speed = 200; // The lower the slower
+
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    
+                    // Lower inc to slow and higher to slow
+                    const inc = target / 40; // 40 frames
+
+                    if (count < target) {
+                        // Check if floating point is needed? Assuming integers for stats
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 20); // 50fps
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+
+
+            const ctx = document.getElementById('monthlyStatusChart').getContext('2d');
+            
+            // Data from ViewBag
+            const completed = @ViewBag.CompletedTasks;
+            const pending = @ViewBag.PendingTasks;
+            
+            // Handle empty state gracefully
+            const dataValues = (completed === 0 && pending === 0) ? [1] : [completed, pending];
+            const bgColors = (completed === 0 && pending === 0) ? ['#e5e7eb'] : ['#10b981', '#f59e0b']; // Green, Amber
+            const labels = (completed === 0 && pending === 0) ? ['Veri Yok'] : ['Tamamlanan', 'Bekleyen'];
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: bgColors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%', // Thinner donut
+                    plugins: {
+                        legend: {
+                            display: false // Custom legend used in HTML
+                        },
+                        tooltip: {
+                            enabled: (completed !== 0 || pending !== 0)
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

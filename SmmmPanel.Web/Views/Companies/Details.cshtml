@@ -1,0 +1,248 @@
+@model SmmmPanel.Web.Models.Company
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<!-- Header Area -->
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small text-muted">
+                <li class="breadcrumb-item"><a href="#">Mükellefler</a></li>
+                <li class="breadcrumb-item active">Firma Detayı</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center">
+            <div class="bg-dark text-white rounded-3 d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                @(Model.Name.Substring(0, 1))
+            </div>
+            <div>
+                <h1 class="h3 mb-0 fw-bold text-dark">@Model.Name</h1>
+                <div class="d-flex align-items-center gap-3 text-muted small mt-1">
+                    <span><i class="fa-solid fa-location-dot me-1"></i> @(Model.Address ?? "Adres Girilmemiş")</span>
+                    <span class="border-start ps-3"><i class="fa-solid fa-building-columns me-1"></i> @(Model.TaxOffice ?? "-") VD</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+         @switch (Model.RiskLevel)
+        {
+            case RiskLevel.Low:
+                <span class="badge bg-success px-3 py-2 fs-6 rounded-pill"><i class="fa-solid fa-shield-halved me-1"></i> Güvenli - Düşük Risk</span>
+                break;
+            case RiskLevel.Medium:
+                <span class="badge bg-warning px-3 py-2 fs-6 rounded-pill text-dark"><i class="fa-solid fa-triangle-exclamation me-1"></i> Dikkat - Orta Risk</span>
+                break;
+            case RiskLevel.High:
+                <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill"><i class="fa-solid fa-circle-exclamation me-1"></i> Tehlike - Yüksek Risk</span>
+                break;
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Alerts & Info -->
+    <div class="col-lg-8">
+        <!-- Alerts Section -->
+        @if (Model.Alerts.Any(a => !a.IsResolved))
+        {
+            <div class="card border-0 shadow-sm mb-4 border-start border-4 border-danger">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3 text-danger"><i class="fa-solid fa-bell me-2"></i> Aktif Uyarılar</h5>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var alert in Model.Alerts.Where(a => !a.IsResolved))
+                        {
+                            <div class="d-flex align-items-start p-3 bg-light rounded-3">
+                                <i class="fa-solid fa-circle-info text-danger mt-1 me-3 fs-5"></i>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark">@alert.Title</div>
+                                    <div class="text-muted small">@alert.Message</div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-success ms-3">Çözüldü</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Documents Section -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-folder-open me-2"></i> Dosyalar</h5>
+                 <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Yükle
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                     @if (Model.Documents != null && Model.Documents.Any())
+                    {
+                        foreach (var doc in Model.Documents.OrderByDescending(d => d.UploadedAt))
+                        {
+                            <div class="list-group-item px-4 py-3">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3 text-primary">
+                                            <i class="fa-solid fa-file-pdf fa-2x"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">
+                                                @doc.FileName 
+                                                <span class="badge bg-light text-muted border ms-2">v.@doc.Version</span>
+                                            </h6>
+                                            <small class="text-muted">@doc.UploadedAt.ToString("g") • @(doc.UploadedBy?.FullName ?? "Sistem")</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (doc.IsReviewed)
+                                        {
+                                            <div class="text-success small" title="İncelendi">
+                                                <i class="fa-solid fa-eye me-1"></i> <span class="d-none d-md-inline">Görüldü</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                             <div class="text-muted small" title="Henüz İncelenmedi">
+                                                <i class="fa-regular fa-eye-slash me-1"></i> <span class="d-none d-md-inline">Bekliyor</span>
+                                            </div>
+                                        }
+                                        <a href="@Url.Action("Download", "Documents", new { id = doc.Id })" class="btn btn-light btn-sm"><i class="fa-solid fa-download"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted small">Dosya bulunamadı.</div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload Modal -->
+        <div class="modal fade" id="uploadModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form asp-controller="Documents" asp-action="Upload" method="post" enctype="multipart/form-data">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Dosya Yükle</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="companyId" value="@Model.Id" />
+                            <div class="mb-3">
+                                <label class="form-label">Dosya Seçin</label>
+                                <input type="file" name="file" class="form-control" required />
+                                <div class="form-text">Aynı isimde dosya yüklerseniz otomatik versiyonlanacaktır.</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                            <button type="submit" class="btn btn-primary">Yükle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center py-3">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Ciro (Aylık)</div>
+                        <div class="h4 fw-bold text-dark mb-0">₺ 458.000</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center py-3">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Personel</div>
+                        <div class="h4 fw-bold text-dark mb-0">12 Kişi</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center py-3">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">KDV Ödemesi</div>
+                        <div class="h4 fw-bold text-success mb-0">Ödendi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Files / Activities -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3 border-0">
+                <h5 class="mb-0 fw-bold">Son İşlemler</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted">
+                        <tr>
+                            <th class="ps-4">Belge Türü</th>
+                            <th>Dönem</th>
+                            <th>Miktar</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 fw-medium"><i class="fa-regular fa-file-pdf text-danger me-2"></i> KDV Beyannamesi</td>
+                            <td>Ocak 2026</td>
+                            <td>₺ 12.500</td>
+                            <td><span class="badge bg-soft-success text-success">Onaylandı</span></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-medium"><i class="fa-regular fa-file-excel text-success me-2"></i> SGK Listesi</td>
+                            <td>Ocak 2026</td>
+                            <td>-</td>
+                            <td><span class="badge bg-soft-warning text-warning">İşlemde</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Info & Contacts -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4">Firma Künyesi</h5>
+                
+                <div class="mb-3">
+                    <label class="small text-muted d-block uppercase fw-bold">Vergi No</label>
+                    <span class="fw-medium">@(Model.TaxNumber ?? "-")</span>
+                </div>
+                 <div class="mb-3">
+                    <label class="small text-muted d-block uppercase fw-bold">Telefon</label>
+                    <span class="fw-medium">@(Model.Phone ?? "-")</span>
+                </div>
+                 <div class="mb-3">
+                    <label class="small text-muted d-block uppercase fw-bold">E-Posta</label>
+                    <span class="fw-medium">@(Model.Email ?? "-")</span>
+                </div>
+                
+                <hr class="my-4">
+                
+                <h6 class="fw-bold mb-3">Sorumlu Personel</h6>
+                <div class="d-flex align-items-center">
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3 small" style="width: 36px; height: 36px;">
+                        AD
+                    </div>
+                    <div>
+                        <div class="fw-bold small">Ahmet Demir</div>
+                        <div class="text-muted small" style="font-size: 0.75rem;">SMMM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

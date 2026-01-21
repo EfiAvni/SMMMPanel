@@ -1,0 +1,112 @@
+@model IEnumerable<SmmmPanel.Web.Models.TaskItem>
+@using SmmmPanel.Web.Models
+@using System.Linq
+@{
+    ViewData["Title"] = "İş Takibi (Kanban)";
+    var statuses = Enum.GetValues(typeof(SmmmPanel.Web.Models.TaskStatus)).Cast<SmmmPanel.Web.Models.TaskStatus>().ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800">İş Takibi</h1>
+        <p class="text-muted small mb-0">Görevlerinizi Kanban panosunda yönetin.</p>
+    </div>
+    <div class="d-flex gap-2">
+         <a asp-action="Timeline" class="btn btn-light shadow-sm text-primary">
+            <i class="fa-solid fa-timeline me-1"></i> Zaman Çizelgesi
+        </a>
+        <a href="#" class="btn btn-primary shadow-sm">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Görev
+        </a>
+    </div>
+</div>
+
+<div class="row flex-nowrap overflow-auto py-2" style="min-height: 70vh;">
+    @foreach (var status in statuses)
+    {
+        <div class="col-md-3" style="min-width: 300px;">
+            <div class="card bg-light h-100 border-0 rounded-3">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center py-3">
+                    <h6 class="fw-bold mb-0 text-uppercase small text-muted">@status.ToString()</h6>
+                    <span class="badge bg-white text-dark shadow-sm">@Model.Count(t => t.Status == status)</span>
+                </div>
+                <div class="card-body overflow-auto" style="max-height: 75vh;">
+                    @foreach (var task in Model.Where(t => t.Status == status))
+                    {
+                        <div class="card border-0 shadow-sm mb-3 task-card cursor-pointer">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-light text-muted border">@(task.Company?.Name ?? "Genel")</span>
+                                    
+                                    @switch (task.RiskLevel)
+                                    {
+                                        case TaskRiskLevel.Low:
+                                            <span class="pulse-dot bg-success" title="Düşük Risk"></span>
+                                            break;
+                                        case TaskRiskLevel.Medium:
+                                            <span class="pulse-dot bg-warning" title="Orta Risk"></span>
+                                            break;
+                                        case TaskRiskLevel.High:
+                                            <span class="pulse-dot bg-danger" title="Yüksek Risk"></span>
+                                            break;
+                                    }
+                                </div>
+                                <h6 class="card-title fw-bold text-dark mb-1">@task.Title</h6>
+                                <p class="card-text text-muted small mb-3 text-truncate">@task.Description</p>
+                                <div class="d-flex align-items-center justify-content-between small text-muted">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa-regular fa-clock me-1"></i>
+                                        <span class="@(task.DueDate < DateTime.Now ? "text-danger fw-bold" : "")">@task.DueDate.ToString("dd MMM")</span>
+                                    </div>
+                                    <div class="avatar-group">
+                                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center small fw-bold" style="width: 24px; height: 24px; font-size: 0.7rem;">
+                                            U
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                     <button class="btn btn-outline-secondary w-100 btn-sm border-dashed"><i class="fa-solid fa-plus"></i> Görev Ekle</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .cursor-pointer { cursor: pointer; transition: transform 0.2s; }
+    .cursor-pointer:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+    .border-dashed { border-style: dashed !important; }
+    
+    /* Pulse Effect */
+    .pulse-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7);
+        animation: pulse 1.5s infinite;
+    }
+    .pulse-dot.bg-success { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); animation: pulse-green 2s infinite; }
+    .pulse-dot.bg-warning { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); animation: pulse-yellow 2s infinite; }
+    .pulse-dot.bg-danger { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); animation: pulse-red 2s infinite; }
+
+    @@keyframes pulse-green {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(25, 135, 84, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+    }
+    
+     @@keyframes pulse-yellow {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(255, 193, 7, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+    }
+    
+     @@keyframes pulse-red {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+</style>
